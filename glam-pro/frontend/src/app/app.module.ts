@@ -1,0 +1,24 @@
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+import { AppComponent } from './app.component';
+import { ChatComponent } from './components/chat/chat.component';
+import { InfoPanelComponent } from './components/info-panel/info-panel.component';
+
+@NgModule({
+  declarations: [
+    AppComponent,
+    ChatComponent,
+    InfoPanelComponent
+  ],
+  imports: [
+    BrowserModule,
+    HttpClientModule,
+    FormsModule
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }

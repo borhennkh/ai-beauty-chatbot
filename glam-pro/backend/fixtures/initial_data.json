@@ -1,0 +1,226 @@
+[
+  {
+    "model": "concerns.concern",
+    "pk": 1,
+    "fields": {
+      "concern_id": "hair_dry_damaged",
+      "label": "Dry and Damaged Hair",
+      "category": "hair",
+      "keywords": "dry, damaged, brittle, fried, straw, parched",
+      "confidence_threshold": 0.70,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 2,
+    "fields": {
+      "concern_id": "hair_frizz",
+      "label": "Frizzy Hair",
+      "category": "hair",
+      "keywords": "frizz, frizzy, flyaway, unmanageable",
+      "confidence_threshold": 0.70,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 3,
+    "fields": {
+      "concern_id": "hair_thinning",
+      "label": "Hair Thinning and Loss",
+      "category": "hair",
+      "keywords": "thinning, hair loss, balding, sparse",
+      "confidence_threshold": 0.75,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 4,
+    "fields": {
+      "concern_id": "hair_oily_scalp",
+      "label": "Oily Scalp and Hair",
+      "category": "hair",
+      "keywords": "oily, greasy, dirty, scalp",
+      "confidence_threshold": 0.70,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 5,
+    "fields": {
+      "concern_id": "hair_dandruff",
+      "label": "Dandruff and Flaky Scalp",
+      "category": "hair",
+      "keywords": "dandruff, flaky, itchy scalp, flakes",
+      "confidence_threshold": 0.70,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 6,
+    "fields": {
+      "concern_id": "hair_split_ends",
+      "label": "Split Ends",
+      "category": "hair",
+      "keywords": "split ends, breakage, damaged ends",
+      "confidence_threshold": 0.70,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 7,
+    "fields": {
+      "concern_id": "skin_acne",
+      "label": "Acne-Prone Skin",
+      "category": "skin",
+      "keywords": "acne, pimples, breakouts, blemishes",
+      "confidence_threshold": 0.75,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 8,
+    "fields": {
+      "concern_id": "skin_dry",
+      "label": "Dry Skin",
+      "category": "skin",
+      "keywords": "dry skin, flaky, dehydrated, rough",
+      "confidence_threshold": 0.70,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 9,
+    "fields": {
+      "concern_id": "beard_growth",
+      "label": "Beard Growth",
+      "category": "beard",
+      "keywords": "beard growth, patchy beard, thin beard, fuller beard",
+      "confidence_threshold": 0.70,
+      "active": true
+    }
+  },
+  {
+    "model": "concerns.concern",
+    "pk": 10,
+    "fields": {
+      "concern_id": "beard_itch",
+      "label": "Beard Itch and Irritation",
+      "category": "beard",
+      "keywords": "beard itch, itchy beard, irritation, scratchy",
+      "confidence_threshold": 0.70,
+      "active": true
+    }
+  },
+  {
+    "model": "sponsors.sponsor",
+    "pk": 1,
+    "fields": {
+      "sponsor_id": "beautyco",
+      "name": "BeautyCo",
+      "tier": 1,
+      "budget_remaining": "50000.00",
+      "regions_json": "[\"US\", \"CA\", \"EU\"]",
+      "active": true
+    }
+  },
+  {
+    "model": "sponsors.sponsor",
+    "pk": 2,
+    "fields": {
+      "sponsor_id": "smoothhair_pro",
+      "name": "SmoothHair Pro",
+      "tier": 2,
+      "budget_remaining": "30000.00",
+      "regions_json": "[\"US\"]",
+      "active": true
+    }
+  },
+  {
+    "model": "sponsors.sponsor",
+    "pk": 3,
+    "fields": {
+      "sponsor_id": "mancare",
+      "name": "ManCare",
+      "tier": 1,
+      "budget_remaining": "40000.00",
+      "regions_json": "[\"US\", \"CA\"]",
+      "active": true
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 1,
+    "fields": {
+      "product_id": "P001",
+      "name": "HydraRepair Intensive Mask",
+      "brand": "BeautyCo",
+      "description": "Deep conditioning treatment for dry and damaged hair with keratin and argan oil. Restores moisture and repairs heat damage.",
+      "price": "$24.99",
+      "discount_code": "GLAMPRO15",
+      "image_url": "https://cdn.example.com/products/hydrarepair-mask.jpg",
+      "sponsor": 1,
+      "concerns": [1, 6],
+      "disclosure": "This is a sponsored recommendation from our partner BeautyCo",
+      "active": true
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 2,
+    "fields": {
+      "product_id": "P002",
+      "name": "Anti-Frizz Serum",
+      "brand": "SmoothHair Pro",
+      "description": "Lightweight serum for frizz control and shine. Tames flyaways and provides humidity protection.",
+      "price": "$19.99",
+      "discount_code": "GLAM20",
+      "image_url": "https://cdn.example.com/products/antifrizz-serum.jpg",
+      "sponsor": 2,
+      "concerns": [2],
+      "disclosure": "This is a sponsored recommendation from our partner SmoothHair Pro",
+      "active": true
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 3,
+    "fields": {
+      "product_id": "P003",
+      "name": "Beard Growth Oil",
+      "brand": "ManCare",
+      "description": "Natural beard growth oil with biotin and essential oils. Promotes fuller, healthier beard growth.",
+      "price": "$29.99",
+      "discount_code": "BEARD15",
+      "image_url": "https://cdn.example.com/products/beard-growth-oil.jpg",
+      "sponsor": 3,
+      "concerns": [9],
+      "disclosure": "This is a sponsored recommendation from our partner ManCare",
+      "active": true
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 4,
+    "fields": {
+      "product_id": "P004",
+      "name": "Scalp Purifying Shampoo",
+      "brand": "BeautyCo",
+      "description": "Gentle clarifying shampoo that removes buildup and excess oil without stripping natural moisture.",
+      "price": "$18.99",
+      "discount_code": "GLAMPRO15",
+      "image_url": "https://cdn.example.com/products/scalp-shampoo.jpg",
+      "sponsor": 1,
+      "concerns": [4, 5],
+      "disclosure": "This is a sponsored recommendation from our partner BeautyCo",
+      "active": true
+    }
+  }
+]

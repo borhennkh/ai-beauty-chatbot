@@ -1,0 +1,248 @@
+.info-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.products-panel,
+.analysis-panel,
+.test-queries-panel {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.panel-header {
+  background: linear-gradient(135deg, #2d3047, #3a3f5a);
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-header h3 {
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.product-count {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Products List */
+.products-list {
+  padding: 20px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #adb5bd;
+}
+
+.empty-state i {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  opacity: 0.5;
+}
+
+.empty-state p {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  color: #495057;
+}
+
+.product-card {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-left: 4px solid #ff6b8b;
+  transition: all 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateX(5px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.product-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.product-name {
+  font-weight: 600;
+  color: #2d3047;
+  font-size: 1rem;
+}
+
+.product-brand {
+  color: #ff6b8b;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.product-price {
+  background: #7bdff2;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.product-details {
+  font-size: 0.9rem;
+  color: #495057;
+  line-height: 1.5;
+}
+
+.product-details div {
+  margin-bottom: 5px;
+}
+
+.product-relevance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+
+.relevance-bar {
+  flex: 1;
+  height: 6px;
+  background: #e9ecef;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.relevance-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4cc9f0, #7bdff2);
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+/* Analysis Panel */
+.analysis-content {
+  padding: 20px;
+}
+
+.analysis-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.analysis-item:last-child {
+  border-bottom: none;
+}
+
+.analysis-label {
+  color: #495057;
+  font-size: 0.9rem;
+}
+
+.analysis-value {
+  font-weight: 600;
+  color: #2d3047;
+  background: #e9ecef;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.progress-container {
+  margin-top: 20px;
+}
+
+.progress-bar {
+  height: 10px;
+  background: #e9ecef;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6b8b, #9c89b8);
+  border-radius: 5px;
+  transition: width 1s ease;
+}
+
+.progress-label {
+  font-size: 0.85rem;
+  color: #495057;
+  display: block;
+  text-align: center;
+}
+
+/* Test Queries Panel */
+.queries-list {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.test-query {
+  background: #f8f9fa;
+  border: none;
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #2d3047;
+  font-size: 0.9rem;
+}
+
+.test-query:hover {
+  background: #ff6b8b;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.test-query i {
+  font-size: 1rem;
+}
+
+/* Scrollbar Styling */
+.products-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.products-list::-webkit-scrollbar-track {
+  background: #e9ecef;
+  border-radius: 4px;
+}
+
+.products-list::-webkit-scrollbar-thumb {
+  background: #ff6b8b;
+  border-radius: 4px;
+}
+
+.products-list::-webkit-scrollbar-thumb:hover {
+  background: #9c89b8;
+}

@@ -1,0 +1,80 @@
+<div class="info-panel">
+  <!-- Products Panel -->
+  <div class="products-panel">
+    <div class="panel-header">
+      <h3><i class="fas fa-shopping-bag"></i> Recommended Products</h3>
+      <span class="product-count">{{ productCount }} products</span>
+    </div>
+    <div class="products-list">
+      <div *ngIf="products.length === 0" class="empty-state">
+        <i class="fas fa-cube"></i>
+        <p>No products recommended yet</p>
+        <small>Ask about specific beauty concerns to see product recommendations</small>
+      </div>
+      
+      <div *ngFor="let product of products" class="product-card">
+        <div class="product-header">
+          <div>
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-brand">{{ product.brand }}</div>
+          </div>
+          <div class="product-price">{{ product.price }}</div>
+        </div>
+        <div class="product-details">
+          <div><strong>Use:</strong> {{ product.use_case }}</div>
+          <div *ngIf="product.key_benefit"><strong>Benefit:</strong> {{ product.key_benefit }}</div>
+          <div *ngIf="product.why_recommended"><strong>Why:</strong> {{ product.why_recommended }}</div>
+        </div>
+        <div class="product-relevance">
+          <span>Relevance: {{ product.relevance_score || 50 }}%</span>
+          <div class="relevance-bar">
+            <div class="relevance-fill" [style.width.%]="product.relevance_score || 50"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAG Analysis Panel -->
+  <div class="analysis-panel">
+    <div class="panel-header">
+      <h3><i class="fas fa-chart-line"></i> RAG Analysis</h3>
+    </div>
+    <div class="analysis-content">
+      <div class="analysis-item">
+        <span class="analysis-label">Query Intent:</span>
+        <span class="analysis-value">{{ intentValue }}</span>
+      </div>
+      <div class="analysis-item">
+        <span class="analysis-label">Products Suggested:</span>
+        <span class="analysis-value">{{ productsSuggested }}</span>
+      </div>
+      <div class="analysis-item">
+        <span class="analysis-label">RAG Active:</span>
+        <span class="analysis-value">{{ ragActive }}</span>
+      </div>
+      <div class="analysis-item">
+        <span class="analysis-label">Response Type:</span>
+        <span class="analysis-value">{{ responseType }}</span>
+      </div>
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="relevanceWidth"></div>
+        </div>
+        <span class="progress-label">Query Relevance</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test Queries Panel -->
+  <div class="test-queries-panel">
+    <div class="panel-header">
+      <h3><i class="fas fa-flask"></i> Test Queries</h3>
+    </div>
+    <div class="queries-list">
+      <button *ngFor="let test of testQueries" class="test-query" (click)="sendTestQuery(test.query)">
+        <i class="fas" [ngClass]="test.icon"></i> {{ test.label }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,112 @@
+# Glam Pro - FastAPI + Django Microservices
+#
+# Architecture:
+# - mysql: MySQL 8.0 database - port 3306
+# - backend (Django): Business logic + Admin - port 8001
+# - ai-service (FastAPI): AI/LLM only - port 8000
+# - Ollama: Local LLM inference - port 11434
+#
+# Usage:
+#   docker-compose up --build
+#
+# Endpoints:
+#   - Chat API: http://localhost:8000/api/chat
+#   - API Docs: http://localhost:8000/docs
+#   - Django Admin: http://localhost:8001/admin (admin/changeme)
+#   - Config API: http://localhost:8001/api/config/concerns/
+
+services:
+  # ============================================================
+  # MySQL Database - Persistent Storage for Django
+  # ============================================================
+  mysql:
+    image: mysql:8.0
+    container_name: glam_pro_mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=glampro_root_2026
+      - MYSQL_DATABASE=glampro_db
+      - MYSQL_USER=glampro_user
+      - MYSQL_PASSWORD=glampro_password_2026
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pglampro_root_2026"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  # ============================================================
+  # Django Backend - Business Logic & Admin
+  # ============================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - DJANGO_SECRET_KEY=dev-secret-key-change-in-production
+      - DJANGO_DEBUG=True
+      - ALLOWED_HOSTS=*
+      - DB_ENGINE=django.db.backends.mysql
+      - DB_NAME=glampro_db
+      - DB_USER=glampro_user
+      - DB_PASSWORD=glampro_password_2026
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DJANGO_SUPERUSER_USERNAME=admin
+      - DJANGO_SUPERUSER_EMAIL=admin@example.com
+      - DJANGO_SUPERUSER_PASSWORD=changeme
+    volumes:
+      - backend_data:/app/data
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/health/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # ============================================================
+  # FastAPI AI Service - AI/LLM Only
+  # ============================================================
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_URL=http://backend:8001
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - CONFIG_CACHE_TTL=300
+      - CORS_ORIGINS=*
+    depends_on:
+      backend:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+# ============================================================
+# Volumes
+# ============================================================
+volumes:
+  mysql_data:
+    driver: local
+  backend_data:
+    driver: local

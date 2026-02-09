@@ -1,0 +1,242 @@
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <i class="fas fa-spa"></i>
+      <div>
+        <h1>Beauty Assistant</h1>
+        <span class="tagline">AI-Powered Beauty Consultation</span>
+      </div>
+    </div>
+    <div class="rag-status">
+      <div class="status-indicator">
+        <span class="status-dot" [class.connected]="systemStats.fastApiStatus === 'online' && systemStats.djangoStatus === 'online'"></span>
+        <span class="status-text">{{ getStatusText() }}</span>
+      </div>
+      <button class="btn-icon" (click)="refreshConnection()" title="Refresh Connection">
+        <i class="fas fa-sync-alt"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Left Panel - Chat Interface -->
+    <div class="chat-container">
+      <div class="chat-header">
+        <h2><i class="fas fa-comments"></i> Beauty Consultation</h2>
+        <div class="session-info">
+          <span id="sessionId">Session: {{ sessionId }}</span>
+          <button class="btn-small" (click)="createNewSession()">New Session</button>
+        </div>
+      </div>
+
+      <!-- Chat Messages Area -->
+      <div class="chat-messages" #chatMessages>
+        <!-- Welcome message -->
+        <div class="message bot-message">
+          <div class="avatar">
+            <i class="fas fa-robot"></i>
+          </div>
+          <div class="message-content">
+            <div class="message-header">
+              <span class="sender">Beauty Assistant</span>
+              <span class="timestamp">{{ currentTime }}</span>
+            </div>
+            <p>Hello! I'm your AI beauty assistant. I can help with skincare, haircare, and cosmetic product recommendations. Ask me anything about beauty!</p>
+            <div class="message-footer">
+              <span class="rag-indicator">
+                <i class="fas fa-brain"></i> RAG System Active
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div *ngFor="let msg of messages" class="message" [class.user-message]="msg.type === 'user'" [class.bot-message]="msg.type === 'bot'">
+          <div class="avatar">
+            <i [class.fa-user]="msg.type === 'user'" [class.fa-robot]="msg.type === 'bot'" class="fas"></i>
+          </div>
+          <div class="message-content">
+            <div class="message-header">
+              <span class="sender">{{ msg.type === 'user' ? 'You' : 'Beauty Assistant' }}</span>
+              <span class="timestamp">{{ msg.timestamp | date: 'shortTime' }}</span>
+            </div>
+            <p [innerHTML]="formatMessage(msg.message)"></p>
+            
+            <!-- SPONSORED PRODUCT DISPLAY -->
+            <div *ngIf="msg.sponsoredProduct" style="background: #fff3cd; border-left: 4px solid #ff9e6d; padding: 15px; margin-top: 15px; border-radius: 8px;">
+              <h4 style="margin: 0 0 10px 0; color: #2d3047; font-size: 1.1rem;">
+                <i class="fas fa-star" style="color: #ff9e6d;"></i> {{ msg.sponsoredProduct.name }}
+              </h4>
+              <p style="margin: 5px 0;"><strong>Brand:</strong> {{ msg.sponsoredProduct.brand }}</p>
+              <p style="margin: 5px 0;"><strong>Price:</strong> {{ msg.sponsoredProduct.price }}</p>
+              <p style="margin: 5px 0;">{{ msg.sponsoredProduct.description }}</p>
+              <p style="margin: 10px 0 0 0; font-size: 0.85rem; font-style: italic; color: #6c757d;">{{ msg.sponsoredProduct.disclosure }}</p>
+            </div>
+            
+            <div class="message-footer" *ngIf="msg.type === 'bot' && msg.metadata?.rag_used">
+              <span class="rag-indicator">
+                <i class="fas fa-brain"></i> RAG-Powered Response
+              </span>
+              <span class="response-type">{{ msg.metadata?.response_type }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div *ngIf="isTyping" class="message bot-message" id="typingIndicator">
+          <div class="avatar">
+            <i class="fas fa-robot"></i>
+          </div>
+          <div class="message-content">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Input Area -->
+      <div class="chat-input-area">
+        <div class="quick-queries">
+          <span class="quick-title">Try asking:</span>
+          <button class="quick-query" (click)="sendQuickQuery('What products for dry skin?')">Dry skin products</button>
+          <button class="quick-query" (click)="sendQuickQuery('Recommend a good hair treatment')">Hair treatment</button>
+          <button class="quick-query" (click)="sendQuickQuery('How to use retinol serum?')">Retinol usage</button>
+          <button class="quick-query" (click)="sendQuickQuery('Best moisturizer under $20')">Budget moisturizer</button>
+        </div>
+        <div class="input-container">
+          <textarea 
+            [(ngModel)]="userInput"
+            (keydown.enter)="onEnterKey($any($event))"
+            placeholder="Type your beauty question here... (e.g., 'I have sensitive skin, what cleanser should I use?')"
+            rows="2"
+            #inputTextarea
+          ></textarea>
+          <button class="btn-send" (click)="sendMessage()" [disabled]="!userInput.trim() || isTyping">
+            <i class="fas fa-paper-plane"></i> Send
+          </button>
+        </div>
+        <div class="input-hints">
+          <span><i class="fas fa-lightbulb"></i> Tips: Be specific about skin type, budget, or concerns for better recommendations</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Product Display & Info -->
+    <div class="info-panel">
+      <!-- Products Panel -->
+      <div class="products-panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-shopping-bag"></i> Recommended Products</h3>
+          <span class="product-count">{{ currentProducts.length }} product{{ currentProducts.length !== 1 ? 's' : '' }}</span>
+        </div>
+        <div class="products-list">
+          <div *ngIf="currentProducts.length === 0" class="empty-state">
+            <i class="fas fa-cube"></i>
+            <p>No products recommended yet</p>
+            <small>Ask about specific beauty concerns to see product recommendations</small>
+          </div>
+          <div *ngFor="let product of currentProducts" class="product-card">
+            <div class="product-header">
+              <div>
+                <div class="product-name">{{ product.name }}</div>
+                <div class="product-brand">{{ product.brand }}</div>
+              </div>
+              <div class="product-price">{{ product.price }}</div>
+            </div>
+            <div class="product-details">
+              <div><strong>Use:</strong> {{ product.use_case }}</div>
+              <div *ngIf="product.key_benefit"><strong>Benefit:</strong> {{ product.key_benefit }}</div>
+              <div *ngIf="product.why_recommended"><strong>Why:</strong> {{ product.why_recommended }}</div>
+            </div>
+            <div class="product-relevance">
+              <span>Relevance: {{ product.relevance_score || 50 }}%</span>
+              <div class="relevance-bar">
+                <div class="relevance-fill" [style.width.%]="product.relevance_score || 50"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAG Analysis Panel -->
+      <div class="analysis-panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-chart-line"></i> RAG Analysis</h3>
+        </div>
+        <div class="analysis-content">
+          <div class="analysis-item">
+            <span class="analysis-label">Query Intent:</span>
+            <span class="analysis-value">{{ currentMetadata?.intent || '-' }}</span>
+          </div>
+          <div class="analysis-item">
+            <span class="analysis-label">Products Suggested:</span>
+            <span class="analysis-value">{{ currentMetadata?.products_suggested ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="analysis-item">
+            <span class="analysis-label">RAG Active:</span>
+            <span class="analysis-value">{{ systemStats.fastApiStatus === 'online' ? 'Yes' : 'Checking...' }}</span>
+          </div>
+          <div class="analysis-item">
+            <span class="analysis-label">Response Type:</span>
+            <span class="analysis-value">{{ currentMetadata?.response_type || '-' }}</span>
+          </div>
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="getRelevance()"></div>
+            </div>
+            <span class="progress-label">Query Relevance</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Queries Panel -->
+      <div class="test-queries-panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-flask"></i> Test Queries</h3>
+        </div>
+        <div class="queries-list">
+          <button class="test-query" (click)="sendQuickQuery('I have acne-prone skin, what should I use?')">
+            <i class="fas fa-leaf"></i> Acne-prone skin
+          </button>
+          <button class="test-query" (click)="sendQuickQuery('Recommend a frizz control product for curly hair')">
+            <i class="fas fa-wind"></i> Frizz control
+          </button>
+          <button class="test-query" (click)="sendQuickQuery(&quot;What's the best anti-aging serum?&quot;)">
+            <i class="fas fa-clock"></i> Anti-aging
+          </button>
+          <button class="test-query" (click)="sendQuickQuery('How to take care of dry lips?')">
+            <i class="fas fa-kiss-wink-heart"></i> Dry lips
+          </button>
+          <button class="test-query" (click)="sendQuickQuery('Difference between SPF 30 and SPF 50')">
+            <i class="fas fa-sun"></i> SPF comparison
+          </button>
+          <button class="test-query" (click)="sendQuickQuery('Gentle makeup remover for sensitive eyes')">
+            <i class="fas fa-eye"></i> Makeup remover
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="api-info">
+      <span><i class="fas fa-server"></i> Django: <span class="api-url">{{ systemStats.djangoStatus }}</span></span>
+      <span><i class="fas fa-database"></i> FastAPI: <span class="api-url">{{ systemStats.fastApiStatus }}</span></span>
+      <span><i class="fas fa-comments"></i> Messages: <span class="api-url">{{ systemStats.totalMessages }}</span></span>
+    </div>
+    <div class="controls">
+      <button class="btn-control" (click)="clearChat()">
+        <i class="fas fa-trash"></i> Clear Chat
+      </button>
+      <button class="btn-control" (click)="exportChat()">
+        <i class="fas fa-download"></i> Export Chat
+      </button>
+    </div>
+  </footer>
+</div>

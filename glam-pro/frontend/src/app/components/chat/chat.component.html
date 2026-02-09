@@ -1,0 +1,90 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <h2><i class="fas fa-comments"></i> Beauty Consultation</h2>
+    <div class="session-info">
+      <span class="session-id">Session: {{ sessionId?.substring(0, 12) }}...</span>
+      <button class="btn-small" (click)="clearChat()">Clear Chat</button>
+    </div>
+  </div>
+
+  <!-- Chat Messages Area -->
+  <div class="chat-messages" #messagesContainer>
+    <!-- Messages -->
+    <div *ngFor="let msg of messages" [class]="'message ' + (msg.type === 'user' ? 'user-message' : 'bot-message')">
+      <div class="avatar">
+        <i [class]="msg.type === 'user' ? 'fas fa-user' : 'fas fa-robot'"></i>
+      </div>
+      <div class="message-content">
+        <h1 style="color: red; font-size: 40px; background: yellow;">🔥🔥🔥 TESTING 123 🔥🔥🔥</h1>
+        <div class="message-header">
+          <span class="sender">{{ msg.type === 'user' ? 'You' : 'Beauty Assistant' }}</span>
+          <span class="timestamp">{{ msg.timestamp | date:'HH:mm' }}</span>
+        </div>
+        <p [innerHTML]="formatMessage(msg.message)"></p>
+        
+        <!-- SPONSORED PRODUCT - ALWAYS SHOW FOR BOT -->
+        <div *ngIf="msg.type === 'bot'" style="background: yellow; border: 2px solid red; padding: 10px; margin: 10px 0;">
+          <div style="color: black; font-weight: bold;">SPONSORED PRODUCT DEBUG:</div>
+          <div style="color: black;">Has Product: {{ msg.sponsoredProduct ? 'YES' : 'NO' }}</div>
+          <div *ngIf="msg.sponsoredProduct" style="color: black;">
+            Name: {{ msg.sponsoredProduct.name }}<br>
+            Brand: {{ msg.sponsoredProduct.brand }}<br>
+            Price: {{ msg.sponsoredProduct.price }}<br>
+            Description: {{ msg.sponsoredProduct.description }}
+          </div>
+        </div>
+        
+        <!-- Message Footer for bot messages -->
+        <div *ngIf="msg.type === 'bot' && msg.intent" class="message-footer">
+          <span class="rag-indicator">
+            <i class="fas fa-brain"></i> {{ msg.intent }}
+          </span>
+          <span *ngIf="msg.concerns && msg.concerns.length > 0" class="concerns-badge">
+            🎯 {{ msg.concerns.join(', ') }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typing Indicator -->
+    <div *ngIf="isLoading" class="message bot-message">
+      <div class="avatar">
+        <i class="fas fa-robot"></i>
+      </div>
+      <div class="message-content">
+        <div class="typing-indicator">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Input Area -->
+  <div class="chat-input-area">
+    <div class="quick-queries">
+      <span class="quick-title">Try asking:</span>
+      <button class="quick-query" (click)="sendQuickQuery('What products for dry skin?')">Dry skin products</button>
+      <button class="quick-query" (click)="sendQuickQuery('Recommend a good hair treatment')">Hair treatment</button>
+      <button class="quick-query" (click)="sendQuickQuery('How to use retinol serum?')">Retinol usage</button>
+      <button class="quick-query" (click)="sendQuickQuery('Best moisturizer under $20')">Budget moisturizer</button>
+    </div>
+    <div class="input-container">
+      <textarea 
+        [(ngModel)]="userMessage"
+        (keydown.enter)="onEnterKey($any($event))"
+        placeholder="Type your beauty question here... (e.g., 'I have sensitive skin, what cleanser should I use?')"
+        rows="2"
+        [disabled]="isLoading"
+        #messageInput
+      ></textarea>
+      <button class="btn-send" (click)="sendMessage()" [disabled]="isLoading || !userMessage.trim()">
+        <i class="fas fa-paper-plane"></i> Send
+      </button>
+    </div>
+    <div class="input-hints">
+      <span><i class="fas fa-lightbulb"></i> Tips: Be specific about skin type, budget, or concerns for better recommendations</span>
+    </div>
+  </div>
+</div>
